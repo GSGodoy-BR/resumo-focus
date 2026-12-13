@@ -72,7 +72,8 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
    - `git add output/focus/focus_AAAA-MM-DD.html`
    - `git commit -m "Resumo Focus AAAA-MM-DD"` (se o arquivo não mudou,
      não há o que commitar: siga sem erro)
-   - `git push origin main`
+   - `git push origin HEAD:main` (o checkout da Routine pode estar em
+     HEAD destacado; `HEAD:main` envia o commit que você acabou de fazer)
    - Commite só esse arquivo. Se o push for negado, não tente contornar:
      informe no relatório final que o HTML ficou só local.
 
