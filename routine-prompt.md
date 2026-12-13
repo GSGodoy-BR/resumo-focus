@@ -4,7 +4,7 @@ O download do PDF e a extração do texto já foram feitos por um GitHub
 Action mais cedo (segunda 9h15 BRT). Os arquivos
 `data/focus_AAAA-MM-DD.{pdf,txt}` já estão commitados em `main` quando
 a Routine inicia. Sua tarefa é ler o `.txt` mais recente, gerar um
-resumo em HTML com a logo da Análise Macro e enviá-lo por e-mail.
+resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
 
 ## Passos
 
@@ -31,10 +31,16 @@ resumo em HTML com a logo da Análise Macro e enviá-lo por e-mail.
    PDF pode ter mudado — pare sem enviar e-mail.
 
 4. **Leia o texto** e escreva o conteúdo do resumo:
-   - **Resumo executivo** em até 200 palavras, em prosa corrida.
-     Comece pelas medianas das principais variáveis (IPCA do ano,
-     Selic fim de ano, PIB, câmbio). Cite literalmente entre aspas
-     quando houver número-chave.
+   - **Resumo executivo** em até 200 palavras, em itens curtos, cada um
+     numa linha própria (no mesmo estilo das três revisões):
+     - Primeiro, uma linha para cada variável, nesta ordem: **IPCA**,
+       **Selic** (fim de ano), **PIB** e **Câmbio**. Cada linha começa
+       com o nome da variável em negrito e fala só dela, trazendo as
+       medianas de cada ano. Cite os números literalmente entre aspas.
+     - Depois, cada observação adicional (ex.: inflação esperada para
+       12 meses, direção das revisões da semana) também numa linha
+       própria, começando com um rótulo curto em negrito.
+     - Nada de parágrafo corrido misturando variáveis.
    - **Três principais revisões da semana** em bullets no formato:
      `Variável (ano): anterior → atual. Hipótese: motivo.`
    - Nunca invente número. Se não houver hipótese sólida, escreva
@@ -42,10 +48,12 @@ resumo em HTML com a logo da Análise Macro e enviá-lo por e-mail.
 
 5. **Monte o HTML** do e-mail em `output/focus/focus_AAAA-MM-DD.html`, com
    esta estrutura:
-   - No topo, a logo da Análise Macro, carregada desta URL:
-     `https://analisemacro.com.br/wp-content/uploads/dlm_uploads/2021/10/logo_am.png`
+   - No topo, uma faixa com fundo `#0b141a` (a cor do fundo da logo)
+     contendo a logo do Grupo Multiplica, carregada desta URL:
+     `https://raw.githubusercontent.com/GSGodoy-BR/resumo-focus/main/assets/logo_multiplica.png`
    - Um título `Focus — AAAA-MM-DD`.
-   - O resumo executivo em parágrafo e as três revisões em lista.
+   - O resumo executivo em lista, um item por linha (como no passo 4),
+     e as três revisões em lista, no mesmo estilo.
    - Use as cores da marca: azul `#282f6b` nos títulos.
 
 6. **Inspecione** o HTML gerado: a logo aparece, as medianas batem com

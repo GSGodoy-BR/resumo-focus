@@ -24,6 +24,8 @@ exatamente a que está no PDF daquela semana.
 .
 ├── .github/workflows/
 │   └── focus-download.yml   # download semanal automático (GitHub Actions)
+├── assets/
+│   └── logo_multiplica.png  # logo usada no cabeçalho do e-mail
 ├── data/
 │   ├── feriados_nacionais.xlsx   # feriados nacionais (2001–2099)
 │   ├── focus_AAAA-MM-DD.pdf      # PDFs baixados
