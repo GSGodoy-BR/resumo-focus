@@ -62,6 +62,9 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
 7. **Envie o e-mail** pelo connector de e-mail autorizado:
    - Assunto: `Resumo Focus — AAAA-MM-DD`
    - Corpo: o HTML montado no passo 5.
+   - Anexo: o arquivo `output/focus/focus_AAAA-MM-DD.html`. Se o
+     connector de e-mail não aceitar anexos, envie sem o anexo e diga
+     isso no relatório final.
    - Destinatário: o endereço informado na configuração desta Routine.
      Se nenhum destinatário tiver sido informado, pare sem enviar e-mail.
 
