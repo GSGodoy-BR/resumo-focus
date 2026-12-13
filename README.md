@@ -54,8 +54,11 @@ O BCB publica o Focus às sextas-feiras. O download:
    Quando a sexta é feriado, o BCB publica no dia útil anterior, e o recuo
    chega nele.
 4. Só aceita a resposta se ela for um PDF de verdade, ou seja, se começar com
-   `%PDF`. Qualquer outra falha (401, 403, 5xx, erro de rede) interrompe o
-   script com erro, para não entregar um boletim antigo sem aviso.
+   `%PDF`.
+5. Se o BCB responder 401 (acesso negado), também recua, mas grava
+   `data/focus_AAAA-MM-DD.revisar` ao lado do PDF baixado. A Routine lê esse
+   arquivo e envia o resumo com `[REVISAR]` no assunto. Qualquer outra falha
+   (403, 5xx, erro de rede) interrompe o script com erro.
 
 ## Rodar localmente
 

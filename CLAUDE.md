@@ -40,9 +40,11 @@ portanto, o boletim da sexta anterior.
   `Feriado`; cobertura 2001–2099). Fins de semana e feriados são pulados no
   recuo. Quando a sexta é feriado, o BCB publica no dia útil anterior
   (ex.: 19/11/2026, quinta, porque 20/11 é feriado), e o recuo chega nele.
-- **Falhas de acesso:** só o 404 faz o download recuar. Qualquer outra
-  resposta (401, 403, 5xx, conteúdo que não é PDF, erro de rede) interrompe
-  com erro, para nunca entregar um boletim antigo sem aviso.
+- **Falhas de acesso:** 404 (não publicado) e 401 (acesso negado) fazem o
+  download recuar. Se houve 401 antes de achar o PDF, o script grava
+  `data/focus_AAAA-MM-DD.revisar` explicando quais boletins foram bloqueados,
+  e o resumo sai com `[REVISAR]` no assunto. Qualquer outra resposta (403,
+  5xx, conteúdo que não é PDF, erro de rede) interrompe com erro.
 - **Relatório na segunda:** o resumo sai na segunda-feira, com o boletim da
   sexta anterior (ou da quinta, se a sexta foi feriado).
 - **E-mail:** o envio acontece só depois que o resumo executivo foi gerado e

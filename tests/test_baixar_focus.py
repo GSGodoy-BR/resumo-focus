@@ -88,12 +88,52 @@ def test_sexta_feriado_baixa_quinta(tmp_path, monkeypatch):
     assert urls_pedidas == [baixar_focus.URL_FOCUS.format(data="20261119")]
 
 
-def test_resposta_401_interrompe(tmp_path, monkeypatch):
-    # Acesso negado não pode virar "recua para a semana anterior"
+def test_401_recua_e_gera_aviso_de_revisao(tmp_path, monkeypatch):
+    # 11/12 responde 401 (acesso negado); 04/12 existe.
+    # Deve baixar 04/12 e gravar focus_2026-12-04.revisar citando 11/12.
+    def get_falso(url, **kwargs):
+        if url.endswith("R20261211.pdf"):
+            return RespostaFalsa(401)
+        if url.endswith("R20261204.pdf"):
+            return RespostaFalsa(200, b"%PDF-1.4 conteudo")
+        return RespostaFalsa(404)
+
+    monkeypatch.setattr(baixar_focus.requests, "get", get_falso)
+    data_pub, caminho = baixar(tmp_path, hoje=date(2026, 12, 14), feriados=set())
+
+    assert data_pub == date(2026, 12, 4)
+    aviso = tmp_path / "focus_2026-12-04.revisar"
+    assert aviso.is_file()
+    assert "11/12/2026" in aviso.read_text(encoding="utf-8")
+
+
+def test_sem_401_nao_gera_aviso_e_apaga_antigo(tmp_path, monkeypatch):
+    # Um .revisar antigo da mesma data some quando o download sai limpo
+    antigo = tmp_path / "focus_2026-12-11.revisar"
+    antigo.write_text("aviso velho", encoding="utf-8")
+    monkeypatch.setattr(
+        baixar_focus.requests,
+        "get",
+        lambda url, **kw: RespostaFalsa(200, b"%PDF-1.4 conteudo"),
+    )
+    baixar(tmp_path, hoje=date(2026, 12, 14), feriados=set())
+    assert not antigo.exists()
+
+
+def test_401_em_todas_as_tentativas_levanta_erro(tmp_path, monkeypatch):
     monkeypatch.setattr(
         baixar_focus.requests, "get", lambda url, **kw: RespostaFalsa(401)
     )
-    with pytest.raises(RuntimeError, match="HTTP 401"):
+    with pytest.raises(RuntimeError, match="não encontrado"):
+        baixar(tmp_path, hoje=date(2026, 12, 14), feriados=set())
+
+
+def test_resposta_403_interrompe(tmp_path, monkeypatch):
+    # Outras falhas continuam interrompendo na hora, sem recuar
+    monkeypatch.setattr(
+        baixar_focus.requests, "get", lambda url, **kw: RespostaFalsa(403)
+    )
+    with pytest.raises(RuntimeError, match="HTTP 403"):
         baixar(tmp_path, hoje=date(2026, 12, 14), feriados=set())
 
 

@@ -12,10 +12,19 @@ resumo em HTML com a logo da Análise Macro e enviá-lo por e-mail.
    o de data mais alta. Se não houver nenhum, pare sem enviar e-mail — o
    Action não rodou.
 
-2. **Verifique frescor.** Extraia a data do nome e compare com hoje:
-   - 0 a 3 dias: está fresco, siga.
-   - 4 a 7 dias: siga, mas escreva `[REVISAR]` no início do assunto.
-   - Mais de 7 dias: pare sem enviar e-mail.
+2. **Verifique frescor e aviso de revisão.** Extraia a data do nome e
+   compare com hoje. Veja também se existe `data/focus_AAAA-MM-DD.revisar`
+   com a mesma data: ele indica que o BCB negou acesso (HTTP 401) a um
+   boletim mais recente e o download recuou para este.
+   - Sem `.revisar`:
+     - 0 a 3 dias: está fresco, siga.
+     - 4 a 7 dias: siga, mas escreva `[REVISAR]` no início do assunto.
+     - Mais de 7 dias: pare sem enviar e-mail.
+   - Com `.revisar`:
+     - Até 14 dias: siga, escreva `[REVISAR]` no início do assunto e
+       coloque o conteúdo do `.revisar` num aviso no topo do e-mail,
+       logo abaixo da logo.
+     - Mais de 14 dias: pare sem enviar e-mail.
 
 3. **Sanity check do texto.** Confirme: pelo menos 2 000 caracteres e
    presença das palavras `IPCA`, `Selic`, `PIB`. Se falhar, o layout do
@@ -54,7 +63,7 @@ Em qualquer cenário abaixo, pare sem enviar e-mail. O motivo aparece no
 transcript da Routine.
 
 - Nenhum `.txt` em `data/` (Action não rodou).
-- `.txt` com mais de 7 dias (Action quebrado).
+- `.txt` com mais de 7 dias, ou mais de 14 com `.revisar` (Action quebrado).
 - Sanity check do texto falhou (mudança de layout do PDF).
 
 Nunca invente número.

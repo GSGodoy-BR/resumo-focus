@@ -65,6 +65,29 @@ def eh_dia_util(dia, feriados):
     return dia.weekday() < 5 and dia not in feriados
 
 
+def caminho_revisao(pdf_path):
+    """Arquivo de aviso que acompanha o PDF: focus_AAAA-MM-DD.revisar."""
+    return Path(pdf_path).with_suffix(".revisar")
+
+
+def registrar_revisao(pdf_path, bloqueados):
+    """Grava (ou apaga) o aviso de revisão ao lado do PDF baixado.
+
+    Com 401 no caminho, grava o .revisar listando as datas bloqueadas.
+    Sem 401, apaga um .revisar antigo da mesma data, se houver.
+    """
+    aviso = caminho_revisao(pdf_path)
+    if not bloqueados:
+        aviso.unlink(missing_ok=True)
+        return
+    linhas = [
+        "O BCB negou acesso (HTTP 401) a boletim(ns) mais recente(s) que este:",
+        *(f"- {dia:%d/%m/%Y}: {url}" for dia, url in bloqueados),
+        "O resumo pode estar desatualizado.",
+    ]
+    aviso.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
+
 def baixar(dest, hoje=None, feriados=None):
     """Baixa o Focus mais recente para a pasta `dest`.
 
@@ -73,9 +96,12 @@ def baixar(dest, hoje=None, feriados=None):
     MAX_TENTATIVAS datas. Quando a sexta é feriado, o BCB publica no dia útil
     anterior (ex.: quinta), e o recuo já chega nele.
 
-    Só recua quando o BCB responde 404 (não publicado). Qualquer outra falha
-    (401, 403, 5xx, conteúdo que não é PDF, erro de rede) interrompe na hora,
-    para não entregar um relatório antigo sem aviso.
+    Recua quando o BCB responde 404 (não publicado) ou 401 (acesso negado).
+    Se algum 401 aconteceu antes de achar o PDF, o boletim baixado pode não
+    ser o mais recente: grava ao lado dele um arquivo focus_AAAA-MM-DD.revisar
+    explicando o motivo, para a Routine marcar [REVISAR] no assunto.
+    Qualquer outra falha (403, 5xx, conteúdo que não é PDF, erro de rede)
+    interrompe na hora.
 
     Retorna (data_da_publicacao, caminho_do_arquivo).
     Levanta RuntimeError se nenhuma tentativa der certo ou se houver falha.
@@ -89,6 +115,7 @@ def baixar(dest, hoje=None, feriados=None):
     dia = ultima_sexta(hoje)
     tentativas = 0
     erros = []
+    bloqueados = []  # (data, url) que responderam 401
 
     while tentativas < MAX_TENTATIVAS:
         # Em fim de semana ou feriado não há publicação: nem tenta
@@ -109,6 +136,7 @@ def baixar(dest, hoje=None, feriados=None):
         if resp.status_code == 200 and resp.content.startswith(b"%PDF"):
             caminho = dest / f"focus_{dia.isoformat()}.pdf"
             caminho.write_bytes(resp.content)
+            registrar_revisao(caminho, bloqueados)
             return dia, caminho
 
         # 404 = não houve publicação nesse dia: recua e tenta o dia anterior
@@ -117,9 +145,16 @@ def baixar(dest, hoje=None, feriados=None):
             dia -= timedelta(days=1)
             continue
 
-        # Qualquer outra resposta (401 acesso negado, 403, 5xx, 200 sem PDF)
-        # indica que o arquivo pode existir mas não foi entregue: para aqui
-        # em vez de cair silenciosamente para a semana anterior.
+        # 401 = o BCB negou acesso; o boletim pode existir. Recua, mas anota
+        # para avisar que o PDF baixado talvez não seja o mais recente.
+        if resp.status_code == 401:
+            erros.append(f"{dia}: HTTP 401 (acesso negado)")
+            bloqueados.append((dia, url))
+            dia -= timedelta(days=1)
+            continue
+
+        # Qualquer outra resposta (403, 5xx, 200 sem PDF) indica um problema
+        # que não sabemos tratar: para aqui em vez de seguir recuando.
         if resp.status_code == 200:
             motivo = "resposta 200, mas o conteúdo não é PDF"
         else:
@@ -141,6 +176,12 @@ def main():
     tamanho_kb = caminho.stat().st_size / 1024
     print(f"Focus de {data_pub:%d/%m/%Y} salvo em: {caminho}")
     print(f"Tamanho: {tamanho_kb:.1f} KB")
+
+    # Avisa no log se o boletim pode não ser o mais recente
+    aviso = caminho_revisao(caminho)
+    if aviso.exists():
+        print(f"ATENÇÃO: {aviso.name} gerado.")
+        print(aviso.read_text(encoding="utf-8"), end="")
 
 
 if __name__ == "__main__":

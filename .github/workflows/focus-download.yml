@@ -32,11 +32,12 @@ jobs:
       - name: Extrair o texto
         run: python src/extrair_texto.py
 
-      - name: Commitar PDF e texto
+      - name: Commitar PDF, texto e aviso de revisão
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/focus_*.pdf data/focus_*.txt
+          # -A inclui focus_*.revisar novos e também a remoção de um antigo
+          git add -A data/
           # Se o boletim já estava no repositório, não há nada para commitar
           if git diff --cached --quiet; then
             echo "Nenhum arquivo novo."
