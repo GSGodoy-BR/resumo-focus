@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Segredos (credenciais de e-mail etc.)
+.env
+
+# Atenção: output/focus/ NÃO é ignorado de propósito.
+# Os resumos executivos ficam versionados no repositório.
+
+# Arquivo de sistema do Windows
+desktop.ini

@@ -1,0 +1,46 @@
+name: Download do Focus
+
+on:
+  schedule:
+    # Toda segunda às 12h15 UTC = 9h15 em Brasília (BRT, UTC-3)
+    - cron: "15 12 * * 1"
+  workflow_dispatch: # permite disparar manualmente na aba Actions
+
+# Necessário para o job conseguir commitar os arquivos de volta
+permissions:
+  contents: write
+
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+
+      - name: Baixar o PDF do Focus
+        run: python src/baixar_focus.py
+
+      - name: Extrair o texto
+        run: python src/extrair_texto.py
+
+      - name: Commitar PDF e texto
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/focus_*.pdf data/focus_*.txt
+          # Se o boletim já estava no repositório, não há nada para commitar
+          if git diff --cached --quiet; then
+            echo "Nenhum arquivo novo."
+          else
+            git commit -m "Focus: download automático de $(date -u +%Y-%m-%d)"
+            git push
+          fi
