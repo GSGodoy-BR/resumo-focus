@@ -1,24 +1,35 @@
 Você está executando a Routine de resumo semanal do Focus.
 
-O download do PDF e a extração do texto já foram feitos por um GitHub
-Action mais cedo (segunda 9h15 BRT). Os arquivos
-`data/focus_AAAA-MM-DD.{pdf,txt}` já estão commitados em `main` quando
-a Routine inicia. Sua tarefa é ler o `.txt` mais recente, gerar um
+O download do PDF e a extração do texto são feitos por um GitHub Action
+(segunda e terça, às 9h15, 11h15 e 14h15 BRT). Esta Routine dispara quando
+o Action envia um `data/focus_*.txt` novo para `main`, e também num
+horário de segurança. Os arquivos `data/focus_AAAA-MM-DD.{pdf,txt}` usam a
+data do boletim: a sexta em que a coleta termina. O BCB publica o boletim
+na segunda seguinte. Sua tarefa é ler o `.txt` mais recente, gerar um
 resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
 
 ## Passos
+
+0. **Atualize o checkout:** rode `git pull -q origin main`, para ver os
+   arquivos que o Action acabou de enviar.
 
 1. **Localize o `.txt` mais recente.** Liste `data/focus_*.txt` e pegue
    o de data mais alta. Se não houver nenhum, pare sem enviar e-mail — o
    Action não rodou.
 
+   **Não reenvie.** Se `output/focus/focus_AAAA-MM-DD.html` com a data
+   desse `.txt` já existe em `main`, o resumo dele já foi enviado: pare
+   sem enviar e-mail e diga isso no relatório final.
+
 2. **Verifique frescor e aviso de revisão.** Extraia a data do nome e
    compare com hoje. Veja também se existe `data/focus_AAAA-MM-DD.revisar`
    com a mesma data: ele indica que o BCB negou acesso (HTTP 401) a um
-   boletim mais recente e o download recuou para este.
+   boletim mais recente (em geral, ainda não liberado) e o download
+   recuou para este.
    - Sem `.revisar`:
-     - 0 a 3 dias: está fresco, siga.
-     - 4 a 7 dias: siga, mas escreva `[REVISAR]` no início do assunto.
+     - 0 a 4 dias: está fresco, siga (segunda = 3 dias; terça, quando a
+       segunda é feriado = 4 dias).
+     - 5 a 7 dias: siga, mas escreva `[REVISAR]` no início do assunto.
      - Mais de 7 dias: pare sem enviar e-mail.
    - Com `.revisar`:
      - Até 14 dias: siga, escreva `[REVISAR]` no início do assunto e

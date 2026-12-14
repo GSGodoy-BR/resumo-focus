@@ -2,8 +2,12 @@ name: Download do Focus
 
 on:
   schedule:
-    # Toda segunda às 12h15 UTC = 9h15 em Brasília (BRT, UTC-3)
-    - cron: "15 12 * * 1"
+    # Segunda e terça às 9h15, 11h15 e 14h15 em Brasília (12h15, 14h15 e
+    # 17h15 UTC). O GitHub pode atrasar horários agendados, e o BCB pode
+    # liberar o boletim tarde: as execuções seguintes pegam o que faltou.
+    # A terça cobre semanas com feriado na segunda (o BCB publica na terça).
+    # Execução sem arquivo novo não faz commit (e não dispara a Routine).
+    - cron: "15 12,14,17 * * 1,2"
   workflow_dispatch: # permite disparar manualmente na aba Actions
 
 # Necessário para o job conseguir commitar os arquivos de volta

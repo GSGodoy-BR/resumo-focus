@@ -43,21 +43,24 @@ exatamente a que está no PDF daquela semana.
 └── routine-prompt.md        # roteiro do agente que escreve o resumo e envia o e-mail
 ```
 
-Os arquivos são nomeados pela **data da publicação**: `focus_AAAA-MM-DD`.
+Os arquivos são nomeados pela **data do boletim**: `focus_AAAA-MM-DD`.
 
 ## Como o download escolhe a data
 
-O BCB publica o Focus às sextas-feiras. O download:
+Cada boletim leva a data da sexta-feira em que a coleta termina
+(ex.: `R20261211.pdf`), mas o BCB só o publica na segunda seguinte. Antes
+disso, o endereço responde 401. O download:
 
 1. Parte da sexta-feira mais recente (o próprio dia, se hoje for sexta).
 2. Tenta `https://www.bcb.gov.br/content/focus/focus/R{AAAAMMDD}.pdf`. Se o
    BCB responder 404, recua um dia útil e tenta de novo, até 7 vezes.
 3. Pula fins de semana e feriados (segundo `data/feriados_nacionais.xlsx`).
-   Quando a sexta é feriado, o BCB publica no dia útil anterior, e o recuo
-   chega nele.
+   Quando a sexta é feriado, o boletim leva a data do dia útil anterior, e o
+   recuo chega nele.
 4. Só aceita a resposta se ela for um PDF de verdade, ou seja, se começar com
    `%PDF`.
-5. Se o BCB responder 401 (acesso negado), também recua, mas grava
+5. Se o BCB responder 401 (em geral, boletim ainda não liberado), também
+   recua, mas grava
    `data/focus_AAAA-MM-DD.revisar` ao lado do PDF baixado. A Routine lê esse
    arquivo e envia o resumo com `[REVISAR]` no assunto. Qualquer outra falha
    (403, 5xx, erro de rede) interrompe o script com erro.
@@ -94,6 +97,13 @@ estiver fora do ar ou mudar o endereço, mesmo sem erro no código.
 ## Automação
 
 O workflow [.github/workflows/focus-download.yml](.github/workflows/focus-download.yml)
-roda toda segunda às 9h15 (horário de Brasília) e também pode ser disparado
-manualmente na aba **Actions** do GitHub. Ele baixa o PDF, extrai o texto e
-commita `data/focus_*.pdf` e `data/focus_*.txt` de volta ao repositório.
+roda segunda e terça às 9h15, 11h15 e 14h15 (horário de Brasília) e também
+pode ser disparado manualmente na aba **Actions** do GitHub. Ele baixa o PDF,
+extrai o texto e commita `data/focus_*.pdf` e `data/focus_*.txt` de volta ao
+repositório. Os horários repetidos cobrem atrasos do agendador do GitHub e do
+BCB, e a terça cobre semanas com feriado na segunda. Execuções sem arquivo
+novo não fazem commit.
+
+A Routine que escreve o resumo dispara quando um `data/focus_*.txt` novo chega
+à `main`, ou seja, logo depois do commit do Action. Ela tem ainda um horário de
+segurança (segunda e terça, 16h), que não reenvia um resumo já enviado.

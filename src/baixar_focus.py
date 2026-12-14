@@ -91,7 +91,8 @@ def registrar_revisao(pdf_path, bloqueados):
 def baixar(dest, hoje=None, feriados=None):
     """Baixa o Focus mais recente para a pasta `dest`.
 
-    Parte da última sexta (o BCB publica o Focus às sextas) e, se o PDF não
+    Parte da última sexta (o boletim leva a data da sexta em que a coleta
+    termina, mas o BCB só o libera na segunda seguinte) e, se o PDF não
     existir, recua um dia por vez, pulando fins de semana e feriados, até
     MAX_TENTATIVAS datas. Quando a sexta é feriado, o BCB publica no dia útil
     anterior (ex.: quinta), e o recuo já chega nele.
@@ -145,7 +146,8 @@ def baixar(dest, hoje=None, feriados=None):
             dia -= timedelta(days=1)
             continue
 
-        # 401 = o BCB negou acesso; o boletim pode existir. Recua, mas anota
+        # 401 = o BCB negou acesso; em geral o boletim existe mas ainda não
+        # foi liberado (ex.: o da sexta, antes da segunda). Recua, mas anota
         # para avisar que o PDF baixado talvez não seja o mais recente.
         if resp.status_code == 401:
             erros.append(f"{dia}: HTTP 401 (acesso negado)")
