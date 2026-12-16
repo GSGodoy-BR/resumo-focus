@@ -41,21 +41,32 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
    presença das palavras `IPCA`, `Selic`, `PIB`. Se falhar, o layout do
    PDF pode ter mudado — pare sem enviar e-mail.
 
-4. **Leia o texto** e escreva o conteúdo do resumo:
-   - **Resumo executivo** em até 200 palavras, em itens curtos, cada um
-     numa linha própria (no mesmo estilo das três revisões):
-     - Primeiro, uma linha para cada variável, nesta ordem: **IPCA**,
-       **Selic** (fim de ano), **PIB** e **Câmbio**. Cada linha começa
-       com o nome da variável em negrito e fala só dela, trazendo as
-       medianas de cada ano. Cite os números literalmente entre aspas.
-     - Depois, cada observação adicional (ex.: inflação esperada para
-       12 meses, direção das revisões da semana) também numa linha
-       própria, começando com um rótulo curto em negrito.
-     - Nada de parágrafo corrido misturando variáveis.
-   - **Três principais revisões da semana** em bullets no formato:
-     `Variável (ano): anterior → atual. Hipótese: motivo.`
-   - Nunca invente número. Se não houver hipótese sólida, escreva
-     "sem hipótese clara — pode ser ruído amostral".
+4. **Leia o texto** e monte o conteúdo do resumo:
+   - **Tabela de medianas** (coluna "Hoje" da tabela anual do boletim).
+     Sempre estas 4 linhas, nesta ordem, e sempre as 3 colunas de anos:
+     o ano corrente e os dois seguintes (em 2026: 2026, 2027, 2028).
+
+     | Variável | ano | ano+1 | ano+2 |
+     |---|---:|---:|---:|
+     | IPCA (%) | | | |
+     | PIB (%) | | | |
+     | Câmbio (R$/US$) | | | |
+     | Selic fim de ano (% a.a.) | | | |
+
+     - Use os números exatamente como no `.txt` (vírgula decimal).
+     - Se a tabela anual trouxer "-" para algum valor (ex.: Selic do ano
+       corrente perto do fim do ano), use a mediana de dezembro do mesmo
+       ano da tabela mensal, marque a célula com `¹` e ponha abaixo da
+       tabela a nota: "¹ O boletim não traz a mediana anual de
+       <variável> <ano>; usei a mediana de dezembro/<ano> da tabela
+       mensal." Sem nenhum valor disponível, escreva `n.d.` na célula.
+   - **Inflação 12 meses (suavizada)**, numa linha logo abaixo da
+     tabela: `Inflação 12 meses (suavizada): <hoje>, ante <há 1 semana>
+     há 1 semana.`
+   - **Três principais revisões da semana** (as maiores mudanças entre
+     "Há 1 semana" e "Hoje"), em bullets no formato
+     `Variável (ano): anterior → atual`. Sem hipótese ou comentário.
+   - Nunca invente número.
 
 5. **Monte o HTML** do e-mail em `output/focus/focus_AAAA-MM-DD.html`, com
    esta estrutura:
@@ -63,12 +74,18 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
      contendo a logo do Grupo Multiplica, carregada desta URL:
      `https://raw.githubusercontent.com/GSGodoy-BR/resumo-focus/main/assets/logo_multiplica.png`
    - Um título `Focus — AAAA-MM-DD`.
-   - O resumo executivo em lista, um item por linha (como no passo 4),
-     e as três revisões em lista, no mesmo estilo.
+   - Seção **Resumo executivo — medianas do mercado** com a tabela do
+     passo 4 em `<table>` HTML com estilos inline (o e-mail não lê CSS
+     externo): cabeçalho com fundo `#282f6b` e texto branco, linhas com
+     fundo alternado (`#ffffff` / `#f2f4f8`), bordas finas `#d9dce3`,
+     números alinhados à direita, nomes das variáveis à esquerda. Abaixo,
+     a nota `¹` (só se houver) e a linha da inflação 12 meses.
+   - Seção **Três principais revisões da semana** em lista.
    - Use as cores da marca: azul `#282f6b` nos títulos.
 
-6. **Inspecione** o HTML gerado: a logo aparece, as medianas batem com
-   o `.txt`, há ao menos uma citação literal entre aspas.
+6. **Inspecione** o HTML gerado: a logo aparece, a tabela tem as 4
+   linhas e os 3 anos, e cada número da tabela e das revisões bate com
+   o `.txt`.
 
 7. **Envie o e-mail** pelo connector de e-mail autorizado:
    - Assunto: `Resumo Focus — AAAA-MM-DD`
