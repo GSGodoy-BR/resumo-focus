@@ -56,10 +56,8 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
      - Use os números exatamente como no `.txt` (vírgula decimal).
      - Se a tabela anual trouxer "-" para algum valor (ex.: Selic do ano
        corrente perto do fim do ano), use a mediana de dezembro do mesmo
-       ano da tabela mensal, marque a célula com `¹` e ponha abaixo da
-       tabela a nota: "¹ O boletim não traz a mediana anual de
-       <variável> <ano>; usei a mediana de dezembro/<ano> da tabela
-       mensal." Sem nenhum valor disponível, escreva `n.d.` na célula.
+       ano da tabela mensal, sem marca nem nota. Sem nenhum valor
+       disponível, escreva `n.d.` na célula.
    - **Inflação 12 meses (suavizada)**, numa linha logo abaixo da
      tabela: `Inflação 12 meses (suavizada): <hoje>, ante <há 1 semana>
      há 1 semana.`
@@ -67,6 +65,11 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
      "Há 1 semana" e "Hoje"), em bullets no formato
      `Variável (ano): anterior → atual`. Sem hipótese ou comentário.
    - Nunca invente número.
+   - **Sem comentários no e-mail.** Não escreva notas, observações,
+     explicações de método ou comentários seus (ex.: "o boletim não
+     traz...", "usei..."). O e-mail tem só a tabela, a inflação 12 meses,
+     as revisões e a linha de fonte. Explicações sobre como você chegou
+     aos números vão só no relatório final da execução.
 
 5. **Monte o HTML** do e-mail em `output/focus/focus_AAAA-MM-DD.html`, com
    esta estrutura:
@@ -79,7 +82,7 @@ resumo em HTML com a logo do Grupo Multiplica e enviá-lo por e-mail.
      externo): cabeçalho com fundo `#282f6b` e texto branco, linhas com
      fundo alternado (`#ffffff` / `#f2f4f8`), bordas finas `#d9dce3`,
      números alinhados à direita, nomes das variáveis à esquerda. Abaixo,
-     a nota `¹` (só se houver) e a linha da inflação 12 meses.
+     a linha da inflação 12 meses.
    - Seção **Três principais revisões da semana** em lista.
    - Use as cores da marca: azul `#282f6b` nos títulos.
 
